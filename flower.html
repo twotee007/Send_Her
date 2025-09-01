@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lovely Envelope - For You</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Inter:wght@400;500;600&display=swap');
+    
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 50%, #f093fb 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    /* Floating particles background */
+    .particle {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      animation: floatParticles 10s infinite linear;
+    }
+    
+    @keyframes floatParticles {
+      0% {
+        transform: translateY(100vh) rotate(0deg);
+        opacity: 0;
+      }
+      10% {
+        opacity: 0.6;
+      }
+      90% {
+        opacity: 0.6;
+      }
+      100% {
+        transform: translateY(-100px) rotate(360deg);
+        opacity: 0;
+      }
+    }
+    
+    /* Envelope animations */
+    .envelope-container {
+      transition: all 0.5s ease;
+      cursor: pointer;
+      z-index: 10;
+    }
+    
+    .envelope-container:hover {
+      transform: translateY(-5px) scale(1.02);
+    }
+    
+    .envelope-container.clicked {
+      cursor: default;
+    }
+    
+    /* Envelope opening animation */
+    .envelope-flap {
+      transform-origin: bottom center;
+      transition: transform 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .envelope-container.opening .envelope-flap {
+      transform: rotateX(-180deg);
+    }
+    
+    /* Envelope fade out */
+    .envelope-container.fade-out {
+      animation: fadeOutEnvelope 1s ease-out 3s forwards;
+    }
+    
+    @keyframes fadeOutEnvelope {
+      0% {
+        opacity: 1;
+        transform: scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: scale(0.8);
+      }
+    }
+    
+    /* Big flower bouquet animation */
+    .flower-bouquet {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      opacity: 0;
+      transition: all 2s cubic-bezier(0.4, 0, 0.2, 1);
+      font-size: 8rem;
+      text-align: center;
+      line-height: 1;
+    }
+    
+    .flower-bouquet.show {
+      transform: translate(-50%, -50%) scale(1);
+      opacity: 1;
+      animation: gentleSway 3s ease-in-out infinite;
+    }
+    
+    @keyframes gentleSway {
+      0%, 100% {
+        transform: translate(-50%, -50%) scale(1) rotate(-2deg);
+      }
+      50% {
+        transform: translate(-50%, -50%) scale(1.02) rotate(2deg);
+      }
+    }
+    
+    /* For You message animation - only show when clicked again */
+    .for-you-message {
+      position: absolute;
+      top: 70%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: 'Dancing Script', cursive;
+      font-size: 4rem;
+      font-weight: 700;
+      background: linear-gradient(45deg, #ff6b6b, #ff8e53, #ff6b9d, #c44569);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      opacity: 0;
+      display: none;
+      cursor: pointer;
+    }
+    
+    .for-you-message.show {
+      display: block;
+      animation: fadeInMessage 1.5s ease-out forwards;
+    }
+    
+    @keyframes fadeInMessage {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) translateY(30px) scale(0.8);
+      }
+      100% {
+        opacity: 1;
+        transform: translate(-50%, -50%) translateY(0) scale(1);
+      }
+    }
+    
+    /* Sparkle effects */
+    @keyframes sparkleEffect {
+      0% {
+        transform: scale(0) rotate(0deg);
+        opacity: 0;
+      }
+      50% {
+        transform: scale(1) rotate(180deg);
+        opacity: 1;
+      }
+      100% {
+        transform: scale(0) rotate(360deg);
+        opacity: 0;
+      }
+    }
+    
+    .sparkle {
+      position: absolute;
+      background: radial-gradient(circle, #fff 0%, #ffd700 50%, transparent 100%);
+      border-radius: 50%;
+      pointer-events: none;
+      animation: sparkleEffect 2s ease-out forwards;
+    }
+    
+    /* Hearts falling */
+    @keyframes heartFall {
+      0% {
+        transform: translateY(-100px) rotate(0deg);
+        opacity: 0;
+      }
+      10% {
+        opacity: 1;
+      }
+      90% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(100vh) rotate(360deg);
+        opacity: 0;
+      }
+    }
+    
+    .falling-heart {
+      position: absolute;
+      font-size: 2rem;
+      animation: heartFall 4s infinite linear;
+      pointer-events: none;
+    }
+    
+    /* Title styling */
+    .title {
+      font-family: 'Dancing Script', cursive;
+      background: linear-gradient(45deg, #ff6b6b, #ff8e53, #ff6b9d);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      animation: titlePulse 3s ease-in-out infinite;
+    }
+    
+    @keyframes titlePulse {
+      0%, 100% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.05);
+      }
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+      .flower-bouquet {
+        font-size: 6rem;
+      }
+      .for-you-message {
+        font-size: 3rem;
+        top: 75%;
+      }
+      .title {
+        font-size: 2.5rem;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .flower-bouquet {
+        font-size: 4rem;
+      }
+      .for-you-message {
+        font-size: 2.5rem;
+      }
+      .title {
+        font-size: 2rem;
+      }
+    }
+  </style>
+</head>
+<body class="flex items-center justify-center min-h-screen relative">
+  
+  <!-- Background Effects -->
+  <div id="background-effects"></div>
+  
+  <!-- Title -->
+  <div class="absolute top-8 left-1/2 transform -translate-x-1/2 text-center">
+    <h1 class="title text-5xl font-bold">✨ Special Gift ✨</h1>
+    <p class="text-pink-600 text-lg font-medium mt-2">Click the envelope to open your surprise!</p>
+  </div>
+  
+  <!-- Main Container -->
+  <div class="relative w-full h-full">
+    
+    <!-- Envelope Container -->
+    <div class="envelope-container absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-80 h-48" onclick="openEnvelope()" id="envelopeContainer">
+      
+      <!-- Custom SVG Envelope -->
+      <svg viewBox="0 0 320 200" class="w-full h-full">
+        <defs>
+          <linearGradient id="envelopeGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#ff9a9e;stop-opacity:1" />
+            <stop offset="100%" style="stop-color:#fecfef;stop-opacity:1" />
+          </linearGradient>
+          <linearGradient id="flapGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color:#ff6b6b;stop-opacity:1" />
+            <stop offset="100%" style="stop-color:#ff8e8e;stop-opacity:1" />
+          </linearGradient>
+          <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="8" stdDeviation="12" flood-opacity="0.2"/>
+          </filter>
+        </defs>
+        
+        <!-- Envelope Body -->
+        <rect x="20" y="60" width="280" height="120" rx="8" fill="url(#envelopeGradient)" filter="url(#shadow)"/>
+        
+        <!-- Envelope Flap -->
+        <path class="envelope-flap" d="M20 60 L160 120 L300 60 L300 40 L160 100 L20 40 Z" fill="url(#flapGradient)" filter="url(#shadow)"/>
+        
+        <!-- Decorative heart on envelope -->
+        <text x="160" y="130" text-anchor="middle" font-size="24" fill="rgba(255,255,255,0.8)">💝</text>
+      </svg>
+    </div>
+    
+    <!-- Big Flower Bouquet -->
+    <div class="flower-bouquet" id="flowerBouquet">
+      💐🌹🌺🌸🌻
+      <div class="text-6xl mt-4">🌷🏵️🌼🌿</div>
+    </div>
+    
+    <!-- For You Message -->
+    <div class="for-you-message" id="forYouMessage" onclick="showForYou()">
+      💕 For You 💕
+    </div>
+    
+    <!-- Effects Container -->
+    <div id="effects-container"></div>
+    
+  </div>
+
+  <script>
+    let isOpened = false;
+    let canShowMessage = false;
+    
+    function openEnvelope() {
+      if (isOpened) {
+        // If already opened, show the message
+        if (canShowMessage) {
+          showForYou();
+        }
+        return;
+      }
+      
+      isOpened = true;
+      
+      const envelopeContainer = document.getElementById('envelopeContainer');
+      const flowerBouquet = document.getElementById('flowerBouquet');
+      
+      // Add opening class to start flap animation
+      envelopeContainer.classList.add('opening', 'clicked');
+      
+      // Show flower bouquet after envelope starts opening
+      setTimeout(() => {
+        flowerBouquet.classList.add('show');
+        createSparkleEffect();
+        createFallingHearts();
+      }, 1000);
+      
+      // Fade out envelope
+      setTimeout(() => {
+        envelopeContainer.classList.add('fade-out');
+      }, 2500);
+      
+      // Remove envelope and enable message showing
+      setTimeout(() => {
+        envelopeContainer.style.display = 'none';
+        canShowMessage = true;
+      }, 4000);
+    }
+    
+    function showForYou() {
+      if (!canShowMessage) return;
+      
+      const forYouMessage = document.getElementById('forYouMessage');
+      forYouMessage.classList.add('show');
+      
+      // Create extra sparkles for the message
+      createMessageSparkles();
+    }
+    
+    function createMessageSparkles() {
+      const container = document.getElementById('effects-container');
+      
+      for (let i = 0; i < 20; i++) {
+        setTimeout(() => {
+          const sparkle = document.createElement('div');
+          sparkle.className = 'sparkle';
+          sparkle.style.left = (40 + Math.random() * 20) + '%';
+          sparkle.style.top = (60 + Math.random() * 20) + '%';
+          sparkle.style.width = (Math.random() * 10 + 6) + 'px';
+          sparkle.style.height = sparkle.style.width;
+          sparkle.style.animationDelay = '0s';
+          sparkle.style.background = 'radial-gradient(circle, #ff69b4 0%, #ffd700 50%, transparent 100%)';
+          
+          container.appendChild(sparkle);
+          
+          setTimeout(() => sparkle.remove(), 2000);
+        }, i * 30);
+      }
+    }
+    
+    function createSparkleEffect() {
+      const container = document.getElementById('effects-container');
+      
+      for (let i = 0; i < 30; i++) {
+        setTimeout(() => {
+          const sparkle = document.createElement('div');
+          sparkle.className = 'sparkle';
+          sparkle.style.left = (Math.random() * 100) + '%';
+          sparkle.style.top = (Math.random() * 100) + '%';
+          sparkle.style.width = (Math.random() * 8 + 4) + 'px';
+          sparkle.style.height = sparkle.style.width;
+          sparkle.style.animationDelay = '0s';
+          
+          container.appendChild(sparkle);
+          
+          setTimeout(() => sparkle.remove(), 2000);
+        }, i * 50);
+      }
+    }
+    
+    function createFallingHearts() {
+      const hearts = ['💕', '💖', '💗', '💝', '💓', '💘'];
+      
+      for (let i = 0; i < 20; i++) {
+        setTimeout(() => {
+          const heart = document.createElement('div');
+          heart.className = 'falling-heart';
+          heart.innerHTML = hearts[Math.floor(Math.random() * hearts.length)];
+          heart.style.left = Math.random() * 100 + '%';
+          heart.style.animationDelay = '0s';
+          heart.style.animationDuration = (Math.random() * 2 + 3) + 's';
+          
+          document.body.appendChild(heart);
+          
+          setTimeout(() => heart.remove(), 5000);
+        }, i * 200);
+      }
+    }
+    
+    // Background particle effects
+    function createBackgroundEffects() {
+      const container = document.getElementById('background-effects');
+      
+      setInterval(() => {
+        if (document.querySelectorAll('.particle').length < 12) {
+          const particle = document.createElement('div');
+          particle.className = 'particle';
+          particle.style.left = Math.random() * 100 + '%';
+          particle.style.width = (Math.random() * 6 + 3) + 'px';
+          particle.style.height = particle.style.width;
+          particle.style.background = `rgba(255, ${Math.floor(Math.random() * 100 + 150)}, ${Math.floor(Math.random() * 100 + 200)}, 0.4)`;
+          particle.style.animationDuration = (Math.random() * 8 + 8) + 's';
+          
+          container.appendChild(particle);
+          
+          setTimeout(() => particle.remove(), 16000);
+        }
+      }, 800);
+    }
+    
+    // Initialize effects
+    window.addEventListener('load', () => {
+      createBackgroundEffects();
+    });
+    
+    // Add keyboard support
+    document.addEventListener('keydown', (e) => {
+      if (e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        if (!isOpened) {
+          openEnvelope();
+        } else if (canShowMessage) {
+          showForYou();
+        }
+      }
+    });
+    
+    // Add click anywhere support when flowers are showing
+    document.addEventListener('click', (e) => {
+      if (canShowMessage && !e.target.closest('.envelope-container') && !document.getElementById('forYouMessage').classList.contains('show')) {
+        showForYou();
+      }
+    });
+  </script>
+</body>
+</html>
